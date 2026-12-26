@@ -1,0 +1,9 @@
+{
+  "name": "miesign-web",
+  "private": true,
+  "description": "みえサイン（MIEsign）の Web 版。サーバーを使わずブラウザだけで動く。",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"Assets/Scripts/MieSign/Tests/*.test.js\""
+  }
+}

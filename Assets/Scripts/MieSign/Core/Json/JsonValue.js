@@ -27,9 +27,11 @@ export function jsonAt(root, path) {
   return v;
 }
 
-/** JSON の文字列を読む。読めなければ FormatError。 */
+/** JSON の文字列を読む。先頭の BOM は読み飛ばす（C# 版と同じ）。読めなければ FormatError。 */
 export function parseJson(text) {
-  try { return JSON.parse(text); } catch (e) { throw new FormatError('JSON を読めません: ' + e.message); }
+  if (typeof text !== 'string') throw new TypeError('text がありません');
+  const s = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+  try { return JSON.parse(s); } catch (e) { throw new FormatError('JSON を読めません: ' + e.message); }
 }
 
 export function asString(v, what = '値') {
