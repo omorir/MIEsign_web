@@ -6,6 +6,14 @@
 （Google の公式の配布元 storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/ のものを中身を変えずに同梱。SHA-256: 64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff）
 ライセンス：Apache License 2.0（全文は下のとおり）
 
+■ MediaPipe Tasks Vision（@mediapipe/tasks-vision 1.4.0。カメラの映像から顔の特徴点を求める JavaScript と WebAssembly。Web 版だけ）
+作ったところ：Google（MediaPipe）
+使っているファイル：vision_bundle.mjs、wasm/vision_wasm_internal.js、wasm/vision_wasm_internal.wasm
+（npm の公式の配布物 @mediapipe/tasks-vision 1.4.0 のものを中身を変えずに同梱）
+ライセンス：Apache License 2.0（全文は下のとおり）
+このライブラリに含まれるほかのもの（Abseil など）のライセンスと注意書きは、同梱の Assets/Plugins/MediaPipe/tasks-vision-1.4.0/NOTICE にあります。
+このライブラリには、使い方の統計を Google へ送る処理が入っています。みえサインの Web 版は外部への通信をすべて止めているため、統計を含めて何も送りません。
+
 ――――――――――――――――――――――――――――――――
 
                               Apache License
