@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<!-- 外部へは通信しない（設定・モデル・WASM は同じサイトから読む）。スクリプトは同じサイトのファイルだけ。WASM を動かすために wasm-unsafe-eval を許す -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; media-src 'self' blob: mediastream:; connect-src 'self'; worker-src 'self' blob:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#f2f2ed">
+<meta name="color-scheme" content="light">
+<title>みえサイン</title>
+<link rel="stylesheet" href="Assets/MieSign/UI/app.css">
+<script src="Assets/Scripts/MieSign/App/boot.js"></script>
+<script type="module" src="Assets/Scripts/MieSign/App/main.js"></script>
+</head>
+<body>
+<div id="app"><div class="boot" role="status">みえサインを読み込んでいます…</div></div>
+<noscript><div class="boot" role="alert">みえサインを使うには、ブラウザで JavaScript を有効にしてください。</div></noscript>
+</body>
+</html>
