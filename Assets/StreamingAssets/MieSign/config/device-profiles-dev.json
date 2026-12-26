@@ -1,0 +1,49 @@
+{
+  "version": "dev-1.0.0",
+  "notes": [
+    "開発用の端末プロファイル。Unity エディタの中でだけ読み込む（実機のビルドでは使わない）。",
+    "エディタでの計測は、いつも練習として保存し、シリーズの判定には数えない（practiceOnly）。",
+    "画面の寸法と距離は、ノートPCの画面を 50cm で見る場合の仮の値。"
+  ],
+  "profiles": [
+    {
+      "id": "editor-webcam",
+      "displayName": "Unity エディタ（開発用）",
+      "family": "Editor",
+      "modelIdentifiers": ["*editor*"],
+      "practiceOnly": true,
+      "orientation": "landscape",
+      "display": {
+        "widthCm": 34.5,
+        "heightCm": 19.4,
+        "maxRefreshHz": 60,
+        "verified": false
+      },
+      "camera": {
+        "preferredDeviceTypes": [],
+        "format": { "width": 1280, "height": 720, "fps": 30 },
+        "centerStageMustBeOff": false,
+        "cameraOffsetFromDisplayCenterCm": { "x": 0.0, "y": 10.5, "verified": false },
+        "hasTrueDepth": false,
+        "horizontalFovDegFallback": 70
+      },
+      "placement": {
+        "distanceCm": { "min": 40, "max": 70, "nominal": 50 },
+        "expectedFaceAngleFromCameraDeg": { "min": 8, "max": 14, "axis": "pitch" }
+      },
+      "setup": {
+        "minIrisWidthPx": 12,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 9,
+        "gratingAllowed": true,
+        "fieldDegAtNominalComputed": { "horizontal": 38.1, "vertical": 21.9 }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": { "landscapeLeft": -1, "landscapeRight": -1 },
+        "verified": false
+      }
+    }
+  ]
+}
