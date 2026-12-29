@@ -15,6 +15,9 @@ export class DeviceProfile {
     this.displayWidthCm = NaN;
     this.displayHeightCm = NaN;
     this.maxRefreshHz = 60;
+    // Web 版で、映像の範囲が基準の機種の画面より狭いときの倍率（1 以下。機種のプロファイルは 1）。
+    // 縞の組数をこの割合で減らし、縞1組の幅と速さを基準の機種と同じ角度に保つ（WebCanvasProfile）。
+    this.areaScale = 1;
 
     this.preferredCameraTypes = [];
     this.cameraWidth = 0; this.cameraHeight = 0; this.cameraFps = 0;

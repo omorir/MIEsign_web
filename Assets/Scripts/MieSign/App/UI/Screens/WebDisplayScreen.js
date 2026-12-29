@@ -106,7 +106,7 @@ export const WebDisplayScreen = {
         const template = app.config.deviceProfiles.matchMarker(DeviceContext.webMarker(camera));
         const scale = WebCanvasProfile.scale(template, widthCm, heightCm);
         areaLabel.textContent = '映像の範囲：横 ' + fixed(profile.displayWidthCm, 1) + ' cm × 縦 ' + fixed(profile.displayHeightCm, 1) + ' cm'
-          + (scale < 0.999 ? '（画面が小さいので ' + fixed(scale * 100, 0) + '% に縮め、置く距離も同じ割合で近くします）' : '（まわりは灰色）');
+          + (scale < 0.999 ? '（画面が小さいので ' + fixed(scale * 100, 0) + '% に縮めます。置く距離は変えず、縞模様の見える範囲が少し狭くなります）' : '（まわりは灰色）');
         distanceLabel.textContent = '端末を置く距離の目安：' + fixed(profile.distanceMinCm, 0) + '〜' + fixed(profile.distanceMaxCm, 0) + ' cm';
       }
       orientationLabel.textContent = sw > sh ? '' : 'いまは縦長です。測るときは横長（スマートフォンは横向き）にしてください。';

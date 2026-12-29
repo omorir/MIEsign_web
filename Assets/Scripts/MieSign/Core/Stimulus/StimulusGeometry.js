@@ -24,8 +24,11 @@ export class StimulusGeometry {
     g.fieldHeightDeg = 2.0 * Math.atan2(heightCm * 0.5, distanceCm) * 180.0 / Math.PI;
 
     const gr = p.stimulus.grating;
-    g.gratingPairs = gr.pairsAcrossWidth;
-    g.gratingPeriodPx = gr.pairsAcrossWidth > 0 ? screenWidthPx / gr.pairsAcrossWidth : NaN;
+    // Web 版で範囲が基準の機種より狭いときは、組数を同じ割合で減らす（縞1組の幅は基準の機種と同じ実寸・同じ角度。
+    // 組数は 5 組を超えず、1 か所の明暗の入れ替わりの回数も基準の機種と同じになる）
+    const areaScale = profile.areaScale > 0 && profile.areaScale < 1 ? profile.areaScale : 1;
+    g.gratingPairs = gr.pairsAcrossWidth * areaScale;
+    g.gratingPeriodPx = g.gratingPairs > 0 ? screenWidthPx / g.gratingPairs : NaN;
     g.gratingPeriodDeg = g.gratingPeriodPx / g.pixelsPerDeg;
     g.gratingSpeedPxPerSec = gr.speedDegPerSec * g.pixelsPerDeg;
     g.gratingTemporalHz = g.gratingSpeedPxPerSec / g.gratingPeriodPx;

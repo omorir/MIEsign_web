@@ -1,6 +1,10 @@
 // Web 版の画面の枠（元: Core/Device/WebCanvasProfile.cs）。
 // 基準の機種と同じ実寸の範囲をキャンバスの中央に作り、置く距離も基準の機種と同じにする。
-// キャンバスが小さいときは範囲と距離を同じ割合で小さくする（映像の視角は変わらない）。
+// キャンバスが小さいときは範囲だけを小さくし、置く距離は変えない（Unity 版は距離も同じ割合で近くしていたが、
+// スマートフォンのブラウザは全画面にできず範囲が基準の 8 割ほどになるため、位置合わせの枠より顔が大きく映るまで
+// 近づけないと「距離」が通らなかった。そのため変えた）。
+// そのとき縞の組数を範囲と同じ割合で減らすので（areaScale。StimulusGeometry）、縞1組の幅・速さ・明暗の入れ替わりの
+// 回数は基準の機種と同じで、見える範囲だけが狭くなる。
 
 export const WebCanvasProfile = {
   SideCameraMarker: '*web-side*',
@@ -18,9 +22,8 @@ export const WebCanvasProfile = {
     const p = template.clone();
     p.displayWidthCm = template.displayWidthCm * s;
     p.displayHeightCm = template.displayHeightCm * s;
-    p.distanceMinCm = template.distanceMinCm * s;
-    p.distanceMaxCm = template.distanceMaxCm * s;
-    p.distanceNominalCm = template.distanceNominalCm * s;
+    p.areaScale = s;
+    // 置く距離は基準の機種のまま（distanceMinCm・distanceMaxCm・distanceNominalCm は template の値）
     if (template.expectedFaceAngleAxis === 'yaw') {
       // カメラは画面の横。画面の端からカメラまでの長さは基準の機種と同じとみなす（キャンバスの端から測る）
       const gap = Math.abs(template.cameraOffsetXCm) - template.displayWidthCm * 0.5;

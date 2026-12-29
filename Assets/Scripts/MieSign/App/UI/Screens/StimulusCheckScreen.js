@@ -48,7 +48,8 @@ export const StimulusCheckScreen = {
     grating.appendChild(Ui.heading('縞模様（距離 ' + fixedTrim(distance, 1) + ' cm のとき）'));
     grating.appendChild(Ui.row('画面が覆う範囲', fixed(g.fieldWidthDeg, 1) + '度 × ' + fixed(g.fieldHeightDeg, 1) + '度'));
     grating.appendChild(Ui.row('1度あたり', fixed(g.pixelsPerDeg, 1) + ' px（画面の中心）'));
-    grating.appendChild(Ui.row('縞1組の幅', fixed(g.gratingPeriodDeg, 2) + '度（' + fixed(g.gratingPeriodPx, 1) + ' px）、画面の幅で' + g.gratingPairs + '組'));
+    grating.appendChild(Ui.row('縞1組の幅', fixed(g.gratingPeriodDeg, 2) + '度（' + fixed(g.gratingPeriodPx, 1) + ' px）、画面の幅で' + fixedTrim(g.gratingPairs, 1) + '組'
+      + (g.gratingPairs < gr.pairsAcrossWidth ? '（画面が狭いため、基準の機種の ' + gr.pairsAcrossWidth + ' 組を見える範囲の分だけにしています）' : '')));
     grating.appendChild(Ui.row('流れる速さ', '毎秒' + fixedTrim(gr.speedDegPerSec, 1) + '度（' + fixed(g.gratingSpeedPxPerSec, 0) + ' px）'));
     grating.appendChild(Ui.row('明暗の入れ替わり', '1か所で毎秒' + fixed(g.gratingTemporalHz, 2) + '回（上限 ' + fixed(p.safety.maxFlashesPerSec, 0) + '回）'));
     grating.appendChild(Ui.row('コントラスト', fixed(gr.michelsonContrast, 2) + '（' + fixed(gr.fadeInOutSec, 1) + '秒で出し入れ）'));
