@@ -1,0 +1,363 @@
+{
+  "version": "1.3.0",
+  "notes": [
+    "v1.3.0：Web 版の枠（web-side-camera・web-top-camera）を加えた。iPhone・iPad・Android の値は v1.2.0 のまま。",
+    "v1.2.0：Android の汎用の枠（android-phone-6.3in）を加えた。iPhone・iPad の値は v1.1.0 のまま。",
+    "端末プロファイル。v1.0.0 の値は変えずに、Unity 版で必要になった値（tracking.imageXToSubjectRightSign と camera.horizontalFovDegFallback）を加えた版。",
+    "verified=false の値は概算。M0〜M1で実機を測って置き換え、verified を true にする。",
+    "modelIdentifiers は実機の機種ID（Unity の SystemInfo.deviceModel、iOS の utsname().machine と同じ値）を登録する（推測で書かない）。登録のない機種では計測を始めない。アプリの「設定」→「この端末」に表示される値を写す。",
+    "カメラのずれ（cameraOffsetFromDisplayCenterCm）は画面を横向きにしたときの値。x は横、y は縦（上が正）。",
+    "iPhoneは横向きの左右でカメラが画面の左端か右端かが変わる。x の符号は端末の向きから決める。",
+    "tracking.imageXToSubjectRightSign は、正立させたカメラ画像で虹彩が右（+x）へ動いたとき、対象者から見て右へ目が動いたなら +1、左なら -1。検証V-01で確かめ、verified を true にするまで本番の計測はできない（練習だけ）。",
+    "fieldDegAtNominalComputed は画面の寸法と標準の距離から計算した視角（度）。expectedFaceAngleFromCameraDeg も距離とカメラのずれからの計算値。",
+    "iPadの hasTrueDepth は機種で違う（Face ID のある機種だけ true）。いまの設計では使わない。",
+    "Android は機種が多いため、汎用の枠を置く。modelIdentifiers の \"*android*\" は、登録のある機種（機種ID が一致するもの）がない Android の端末に当てはめる印。機種ID は Unity の SystemInfo.deviceModel（例：\"Google Pixel 9\"）。機種ごとに確かめたら、その機種の枠を別に作る。",
+    "汎用の枠の画面の寸法は 6.3インチ・20:9（2400×1080）として計算した概算（verified=false）。参考：Pixel 9 は 6.3インチ・2424×1080・422ppi、Galaxy S25 は 6.2インチ・2340×1080・416ppi、iPhone 17 は 6.3インチ・2622×1206・460ppi。カメラの画角は、Android では端末から読めればその値を使い、読めなければ horizontalFovDegFallback を使う。",
+    "Web 版はブラウザで動くので機種が分からない。画面の大きさの設定（カードを画面に当てて合わせる）で、Unity の描く範囲（キャンバス）の実寸を測り、カメラの位置（画面の横か上か）を選んでもらう。\"*web-side*\"（カメラが画面の横：スマートフォンを横向き）と \"*web-top*\"（カメラが画面の上：パソコン・タブレット）は、そのときに使う枠の印。",
+    "Web 版の枠は基準の機種の値を写したもの（web-side-camera は iPhone 17 Pro、web-top-camera は iPad 11インチ）。映像は基準の機種の画面と同じ実寸の範囲をキャンバスの中央に作って出し（まわりは同じ灰色）、置く距離も基準の機種と同じにする。キャンバスが基準の画面より小さいときは、範囲だけを同じ割合で小さくし、置く距離は変えない（位置合わせの枠に顔が合う距離のまま）。そのときは縞の組数を同じ割合で減らすので、顔の幅と縞1組の幅・速さ・明暗の入れ替わりの回数は基準の機種と同じで、見える範囲だけが狭くなる。カメラは、キャンバスの端から基準の機種と同じだけ離れているとみなす。",
+    "Web 版のカメラはブラウザから 1280×720・30fps を求める（Web カメラやスマートフォンの前面カメラで一般的な形式）。画角はブラウザから読めないので horizontalFovDegFallback を使う。虹彩の最小の幅は Android の汎用の枠と同じ 24px（1280 の幅で）。"
+  ],
+  "profiles": [
+    {
+      "id": "iphone-17-pro",
+      "displayName": "iPhone 17 Pro",
+      "family": "iPhone",
+      "modelIdentifiers": [],
+      "orientation": "landscape (left or right)",
+      "display": {
+        "diagonalInch": 6.3,
+        "pixels": [
+          2622,
+          1206
+        ],
+        "ppi": 460,
+        "widthCm": 14.48,
+        "heightCm": 6.66,
+        "maxRefreshHz": 120,
+        "source": "https://www.apple.com/iphone-17-pro/specs/",
+        "verified": true
+      },
+      "camera": {
+        "preferredDeviceTypes": [
+          "builtInUltraWideCamera",
+          "builtInWideAngleCamera"
+        ],
+        "format": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 60
+        },
+        "centerStageMustBeOff": true,
+        "cameraOffsetFromDisplayCenterCm": {
+          "x": 6.5,
+          "y": 0.0,
+          "verified": false
+        },
+        "hasTrueDepth": true,
+        "horizontalFovDegFallback": null
+      },
+      "placement": {
+        "distanceCm": {
+          "min": 25,
+          "max": 30,
+          "nominal": 27.5
+        },
+        "expectedFaceAngleFromCameraDeg": {
+          "min": 12,
+          "max": 15,
+          "axis": "yaw"
+        }
+      },
+      "setup": {
+        "minIrisWidthPx": 30,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 6,
+        "gratingAllowed": true,
+        "gratingAllowedPendingValidation": "V-10",
+        "fieldDegAtNominalComputed": {
+          "horizontal": 29.5,
+          "vertical": 13.8
+        }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": {
+          "landscapeLeft": -1,
+          "landscapeRight": -1
+        },
+        "verified": false
+      }
+    },
+    {
+      "id": "ipad-11in-landscape-top-camera",
+      "displayName": "iPad（11インチ級・横向きで内カメラが上辺中央の機種）",
+      "family": "iPad",
+      "modelIdentifiers": [],
+      "orientation": "landscape (left or right)",
+      "display": {
+        "diagonalInch": 11.0,
+        "widthCm": 22.7,
+        "heightCm": 15.8,
+        "maxRefreshHz": 60,
+        "note": "横幅23cm前後の11インチ級を例にした値。対応機種ごとに実寸を登録する（V-09）。ProMotion搭載機は maxRefreshHz を120にする",
+        "verified": false
+      },
+      "camera": {
+        "preferredDeviceTypes": [
+          "builtInUltraWideCamera",
+          "builtInWideAngleCamera"
+        ],
+        "format": {
+          "width": 1920,
+          "height": 1080,
+          "fps": 60
+        },
+        "centerStageMustBeOff": true,
+        "cameraOffsetFromDisplayCenterCm": {
+          "x": 0.0,
+          "y": 8.5,
+          "verified": false
+        },
+        "hasTrueDepth": null,
+        "horizontalFovDegFallback": null
+      },
+      "placement": {
+        "distanceCm": {
+          "min": 30,
+          "max": 40,
+          "nominal": 35
+        },
+        "expectedFaceAngleFromCameraDeg": {
+          "min": 12,
+          "max": 16,
+          "axis": "pitch"
+        }
+      },
+      "setup": {
+        "minIrisWidthPx": 30,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 9,
+        "gratingAllowed": true,
+        "fieldDegAtNominalComputed": {
+          "horizontal": 35.9,
+          "vertical": 25.4
+        }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": {
+          "landscapeLeft": -1,
+          "landscapeRight": -1
+        },
+        "verified": false
+      }
+    },
+    {
+      "id": "android-phone-6.3in",
+      "displayName": "Android スマートフォン（汎用・6.3インチ相当）",
+      "family": "Android",
+      "modelIdentifiers": [
+        "*android*"
+      ],
+      "orientation": "landscape (left or right)",
+      "display": {
+        "diagonalInch": 6.3,
+        "pixels": [
+          2400,
+          1080
+        ],
+        "ppi": 418,
+        "widthCm": 14.59,
+        "heightCm": 6.57,
+        "maxRefreshHz": 60,
+        "source": "汎用の値（6.3インチ・20:9 から計算）。参考：https://store.google.com/product/pixel_9_specs 、https://www.samsungmobilepress.com/media-assets/galaxy-s25?tab=specs",
+        "verified": false
+      },
+      "camera": {
+        "preferredDeviceTypes": [],
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "centerStageMustBeOff": false,
+        "cameraOffsetFromDisplayCenterCm": {
+          "x": 6.7,
+          "y": 0.0,
+          "verified": false
+        },
+        "hasTrueDepth": false,
+        "horizontalFovDegFallback": 75
+      },
+      "placement": {
+        "distanceCm": {
+          "min": 25,
+          "max": 30,
+          "nominal": 27.5
+        },
+        "expectedFaceAngleFromCameraDeg": {
+          "min": 12,
+          "max": 15,
+          "axis": "yaw"
+        }
+      },
+      "setup": {
+        "minIrisWidthPx": 24,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 6,
+        "gratingAllowed": true,
+        "gratingAllowedPendingValidation": "V-10",
+        "fieldDegAtNominalComputed": {
+          "horizontal": 29.7,
+          "vertical": 13.6
+        }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": {
+          "landscapeLeft": -1,
+          "landscapeRight": -1
+        },
+        "verified": false
+      }
+    },
+    {
+      "id": "web-side-camera",
+      "displayName": "Web（スマートフォンを横向き・カメラは画面の横）",
+      "family": "Web",
+      "modelIdentifiers": [
+        "*web-side*"
+      ],
+      "orientation": "landscape (left or right)",
+      "display": {
+        "diagonalInch": 6.3,
+        "pixels": [
+          2622,
+          1206
+        ],
+        "ppi": 460,
+        "widthCm": 14.48,
+        "heightCm": 6.66,
+        "maxRefreshHz": 120,
+        "source": "基準の機種（iPhone 17 Pro）の画面の実寸。Web 版は、この実寸の範囲に映像を出す（キャンバスが小さいときは範囲だけを小さくし、置く距離は変えない）。",
+        "verified": false
+      },
+      "camera": {
+        "preferredDeviceTypes": [],
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "centerStageMustBeOff": false,
+        "cameraOffsetFromDisplayCenterCm": {
+          "x": 6.5,
+          "y": 0.0,
+          "verified": false
+        },
+        "hasTrueDepth": false,
+        "horizontalFovDegFallback": 75
+      },
+      "placement": {
+        "distanceCm": {
+          "min": 25,
+          "max": 30,
+          "nominal": 27.5
+        },
+        "expectedFaceAngleFromCameraDeg": {
+          "min": 12,
+          "max": 15,
+          "axis": "yaw"
+        }
+      },
+      "setup": {
+        "minIrisWidthPx": 24,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 6,
+        "gratingAllowed": true,
+        "gratingAllowedPendingValidation": "V-10",
+        "fieldDegAtNominalComputed": {
+          "horizontal": 29.5,
+          "vertical": 13.8
+        }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": {
+          "landscapeLeft": -1,
+          "landscapeRight": -1
+        },
+        "verified": false
+      }
+    },
+    {
+      "id": "web-top-camera",
+      "displayName": "Web（パソコン・タブレット・カメラは画面の上）",
+      "family": "Web",
+      "modelIdentifiers": [
+        "*web-top*"
+      ],
+      "orientation": "landscape (left or right)",
+      "display": {
+        "diagonalInch": 11.0,
+        "widthCm": 22.7,
+        "heightCm": 15.8,
+        "maxRefreshHz": 60,
+        "note": "横幅23cm前後の11インチ級を例にした値。対応機種ごとに実寸を登録する（V-09）。ProMotion搭載機は maxRefreshHz を120にする",
+        "verified": false,
+        "source": "基準の機種（iPad 11インチ）の画面の実寸。Web 版は、この実寸の範囲に映像を出す（キャンバスが小さいときは範囲だけを小さくし、置く距離は変えない）。"
+      },
+      "camera": {
+        "preferredDeviceTypes": [],
+        "format": {
+          "width": 1280,
+          "height": 720,
+          "fps": 30
+        },
+        "centerStageMustBeOff": false,
+        "cameraOffsetFromDisplayCenterCm": {
+          "x": 0.0,
+          "y": 8.5,
+          "verified": false
+        },
+        "hasTrueDepth": false,
+        "horizontalFovDegFallback": 68
+      },
+      "placement": {
+        "distanceCm": {
+          "min": 30,
+          "max": 40,
+          "nominal": 35
+        },
+        "expectedFaceAngleFromCameraDeg": {
+          "min": 12,
+          "max": 16,
+          "axis": "pitch"
+        }
+      },
+      "setup": {
+        "minIrisWidthPx": 24,
+        "minIrisWidthPxVerified": false
+      },
+      "stimulus": {
+        "faceWidthDeg": 9,
+        "gratingAllowed": true,
+        "fieldDegAtNominalComputed": {
+          "horizontal": 35.9,
+          "vertical": 25.4
+        }
+      },
+      "tracking": {
+        "imageXToSubjectRightSign": {
+          "landscapeLeft": -1,
+          "landscapeRight": -1
+        },
+        "verified": false
+      }
+    }
+  ]
+}

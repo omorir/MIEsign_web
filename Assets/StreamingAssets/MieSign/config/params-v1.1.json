@@ -1,0 +1,166 @@
+{
+  "version": "1.1.0",
+  "notes": [
+    "みえサインの判定パラメータ。v1.0.0 の値は変えずに、Unity 版の実装で必要になった値を加えた版（加えた値は addedIn11 に名前を並べる）。",
+    "fixedByProposal の値は企画書で固定。変えるときは Docs/01_spec.md から見直す。読み込み時に企画書の値と違えば読み込みを止める。",
+    "それ以外は初期値で、調整範囲は Docs/02_design.md の「パラメータ一覧」にある。値を変えたら version を上げ、計測ごとに使った version を保存する。",
+    "1つのシリーズの中では同じ version を使う。version が変わったら新しいシリーズにする。",
+    "null の値は未定。決めたら Docs/04_handoff.md の決定ログに書く。",
+    "v1.1.0 で加えた値はすべて仮の値で、実機と検証で決め直す（決定ログ 2026-12-25 の Unity 版の項）。"
+  ],
+  "addedIn11": [
+    "stimulus.gray.srgb",
+    "stimulus.face.fadeInOutSec",
+    "stimulus.face.edgeMarginDeg",
+    "pursuit.minValidBlankTrialsForBaseline",
+    "pursuit.fallbackMinDisplacementDeg",
+    "setup.faceLuminance",
+    "setup.minFaceToBackgroundLuminanceRatio",
+    "setup.faceCenterMaxOffsetRatio",
+    "setup.deviceStillMaxLinearAccelG",
+    "setup.deviceStillMaxRotationDegPerSec",
+    "safety.motionAbort",
+    "storage.minFreeSpaceMB",
+    "eyeVideo",
+    "tracking"
+  ],
+  "fixedByProposal": {
+    "trials": { "left": 10, "right": 10, "blank": 10 },
+    "trialDurationSec": 8.0,
+    "preGraySec": 2.0,
+    "stimulusSec": 6.0,
+    "directionalTrials": 20,
+    "sessionMatchThreshold": 15,
+    "seriesMaxValidSessions": 5,
+    "seriesRequiredMatchedSessions": 2,
+    "noMovementCountsAsMismatch": true,
+    "invalidCountsAsMismatch": true
+  },
+  "session": {
+    "minValidDirectionalTrials": 16,
+    "initialGraySec": 5.0,
+    "pauseAfterEyesClosedOrFaceLostSec": 3.0,
+    "resumeAfterConditionsRestoredSec": 2.0,
+    "retryPausedTrialWithSameDirection": true,
+    "maxTotalPauseSec": 120,
+    "maxSessionDurationSec": 600,
+    "lowFpsAbort": { "belowFps": 25, "forSec": 5 },
+    "minBatteryPercentToStart": 20,
+    "blockAtThermalState": "serious"
+  },
+  "series": {
+    "minIntervalHours": 2,
+    "windowDays": 7,
+    "maxSessionsPerDay": 4,
+    "sameDeviceAndStimulusMode": true,
+    "stopWhenDecided": true,
+    "beforeIntervalAllowPracticeOnly": true
+  },
+  "analysisWindow": {
+    "oknStartAfterStimulusOnsetSec": 0.5,
+    "oknEndAtStimulusEnd": true,
+    "pursuitStartSec": 1.2,
+    "pursuitEndSec": 5.0,
+    "pursuitEdgeMedianWindowSec": 0.2
+  },
+  "stimulus": {
+    "gray": { "srgb": 0.5 },
+    "grating": {
+      "profile": "sine",
+      "orientation": "vertical",
+      "lightDarkPairsAcrossWidth": 5,
+      "maxLightDarkPairsAcrossWidth": 5,
+      "speedDegPerSec": 12,
+      "michelsonContrast": 0.6,
+      "fadeInOutSec": 0.3,
+      "meanLuminanceEqualsGray": true
+    },
+    "face": {
+      "mirrored": true,
+      "widthDegByFamily": { "iPad": 9, "iPhone": 6 },
+      "centerHoldSec": 1.0,
+      "moveSec": 3.0,
+      "edgeHoldSec": 2.0,
+      "background": "gray",
+      "fadeInOutSec": 0.3,
+      "edgeMarginDeg": 0.5
+    },
+    "screenBrightness": {
+      "fixDuringSessionThenRestore": true,
+      "value": null
+    }
+  },
+  "frameValidity": {
+    "blinkClosedThreshold": 0.5,
+    "irisWidthMaxDeviationFromMedian": 0.25,
+    "maxHeadYawDeg": 20,
+    "interpolateGapsUpToMs": 100,
+    "medianFilterSamples": 5
+  },
+  "trialValidity": {
+    "minValidFrameRatio": 0.7
+  },
+  "okn": {
+    "firstPassSaccadeDegPerSec": 50,
+    "firstPassPadMs": 100,
+    "secondPassSD": 2.0,
+    "secondPassPadMs": 50,
+    "minSlowPhaseVelocityDegPerSec": 2.0,
+    "baselineFromBlankTrialsSD": 2.0,
+    "minValidBlankTrialsForBaseline": 6,
+    "fallbackSlowPhaseVelocityDegPerSec": 3.0,
+    "minQuickPhases": 2,
+    "minOppositeQuickPhaseRatio": 0.6667
+  },
+  "pursuit": {
+    "minDisplacementDeg": 3.0,
+    "baselineFromBlankTrialsSD": 2.0,
+    "minAbsKendallTau": 0.3,
+    "minValidBlankTrialsForBaseline": 6,
+    "fallbackMinDisplacementDeg": 4.5
+  },
+  "geometry": {
+    "irisDiameterMm": 11.7,
+    "eyeRotationRadiusMm": 10.0
+  },
+  "setup": {
+    "maxFaceYawPitchDegAfterCameraOffset": 15,
+    "requiredStableSec": 3.0,
+    "minMeasuredFps": 30,
+    "deviceStillSec": 1.0,
+    "faceLuminance": { "min": 0.25, "max": 0.85 },
+    "minFaceToBackgroundLuminanceRatio": 0.6,
+    "faceCenterMaxOffsetRatio": 0.25,
+    "deviceStillMaxLinearAccelG": 0.02,
+    "deviceStillMaxRotationDegPerSec": 3.0
+  },
+  "safety": {
+    "maxFlashesPerSec": 3,
+    "abortToGrayWithinSec": 0.5,
+    "twoFingerLongPressSec": 2.0,
+    "noVividRed": true,
+    "noDirectionReversalOrOscillation": true,
+    "motionAbort": {
+      "linearAccelG": 0.25,
+      "gravityChangeDeg": 15,
+      "rotationRateDegPerSec": 60
+    }
+  },
+  "storage": {
+    "minFreeSpaceMB": 500
+  },
+  "eyeVideo": {
+    "outputWidth": 480,
+    "outputHeight": 160,
+    "fps": 60,
+    "bitrate": 1500000,
+    "cropWidthPerOuterEyeCornerDistance": 2.0
+  },
+  "tracking": {
+    "faceDetectionMinScore": 0.5,
+    "facePresenceMinScore": 0.5,
+    "nmsIouThreshold": 0.3,
+    "roiScaleFromDetection": 1.5,
+    "roiScaleFromLandmarks": 1.5
+  }
+}

@@ -1,0 +1,192 @@
+/* みえサイン Web 版の見た目（元: App/UI/Ui.cs・UiRoot.cs・MieSignTheme）。
+   大きさは Unity 版と同じく「高さ 1080 の基準の画面」の単位（--u）で決める。--u は UiRoot.js が画面の高さと文字の大きさの設定から決める。 */
+
+:root {
+  --u: 0.8px;
+  --bg: rgb(242,242,237);
+  --surface: #fff;
+  --text: rgb(31,31,31);
+  --sub: rgb(92,92,92);
+  --accent: rgb(38,102,153);
+  --border: rgb(209,209,204);
+  --note: rgb(255,245,217);
+  --danger: rgb(179,46,38);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Yu Gothic", "Meiryo", "Noto Sans JP", "Noto Sans CJK JP", system-ui, sans-serif;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 画面の土台：中身が長いときは縦に送る。ノッチなどに重ならないよう、セーフエリアの分だけ内側に寄せる */
+#app {
+  position: fixed;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+
+#app.no-scroll { overflow: hidden; }
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  padding: calc(32 * var(--u)) calc(48 * var(--u)) calc(48 * var(--u)) calc(48 * var(--u));
+  min-height: 100%;
+}
+
+#app.no-scroll > .screen { padding: 0; height: 100%; }
+
+/* Unity の VisualElement と同じく、ふつうの箱は縦に並べ、子は横いっぱいに広げる */
+.ve { display: flex; flex-direction: column; min-width: 0; }
+
+.lbl {
+  margin: calc(2 * var(--u)) 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+  font-weight: normal;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: calc(16 * var(--u));
+  padding: calc(24 * var(--u));
+  margin-bottom: calc(16 * var(--u));
+}
+
+.note {
+  background: var(--note);
+  border-radius: calc(12 * var(--u));
+  padding: calc(18 * var(--u));
+  margin-bottom: calc(16 * var(--u));
+}
+
+.row { display: flex; flex-direction: row; margin-bottom: calc(4 * var(--u)); min-width: 0; }
+.row-label { width: calc(330 * var(--u)); flex-shrink: 0; }
+.row-value { flex: 1 1 auto; min-width: 0; }
+
+.btn {
+  font-family: inherit;
+  cursor: pointer;
+  border-style: solid;
+  border-radius: calc(16 * var(--u));
+  margin: calc(8 * var(--u)) calc(3 * var(--u));
+  line-height: 1.25;
+  white-space: normal;
+  text-align: center;
+  touch-action: manipulation;
+}
+.btn:focus-visible { outline: 3px solid #f0b400; outline-offset: 2px; }
+/* 画面を出したときに読み上げのために焦点を移す見出し（押せるものではないので枠を出さない） */
+h1[tabindex="-1"]:focus { outline: none; }
+/* キーボードで動かすもの（切り替え・入力）にも焦点の枠を出す */
+.toggle input:focus-visible, .text-field:focus-visible, .slider:focus-visible { outline: 3px solid #f0b400; outline-offset: 2px; }
+
+.btn-primary {
+  font-size: calc(36 * var(--u));
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+  border-width: 0;
+  min-height: calc(96 * var(--u));
+  padding: calc(16 * var(--u));
+}
+
+.btn-secondary {
+  font-size: calc(30 * var(--u));
+  color: var(--accent);
+  background: var(--surface);
+  border-color: var(--accent);
+  border-width: 2px;
+  min-height: calc(80 * var(--u));
+  padding: calc(12 * var(--u));
+}
+
+.btn-danger { color: var(--danger); border-color: var(--danger); }
+
+.btn-choice {
+  font-size: calc(30 * var(--u));
+  min-height: calc(72 * var(--u));
+  min-width: calc(200 * var(--u));
+  margin-right: calc(12 * var(--u));
+}
+
+.btn:disabled, .btn.disabled { opacity: 0.45; cursor: default; }
+
+.wrap { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; }
+
+.button-bar { display: flex; flex-direction: row; }
+.button-bar > .btn { flex: 1 1 0; min-width: 0; }
+.button-bar > .btn + .btn { margin-left: calc(16 * var(--u)); }
+
+.toggle {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: calc(12 * var(--u));
+  margin: calc(6 * var(--u)) 0;
+  cursor: pointer;
+}
+.toggle input { width: calc(36 * var(--u)); height: calc(36 * var(--u)); min-width: 18px; min-height: 18px; margin: 0; accent-color: var(--accent); flex-shrink: 0; }
+
+.text-field {
+  font-family: inherit;
+  font-size: calc(30 * var(--u));
+  padding: calc(10 * var(--u)) calc(12 * var(--u));
+  border: 1px solid var(--border);
+  border-radius: calc(8 * var(--u));
+  background: #fff;
+  color: var(--text);
+  min-height: calc(64 * var(--u));
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.slider { width: 100%; height: calc(56 * var(--u)); min-height: 28px; accent-color: var(--accent); margin: calc(8 * var(--u)) 0; }
+
+canvas.ui-canvas { display: block; width: 100%; }
+
+/* 計測中の画面：ふだんの画面より手前に重ね、触れても後ろに届かないようにする */
+.stimulus-root {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgb(128,128,128);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: none;
+}
+.stimulus-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+html.stimulus-on #app { visibility: hidden; }
+
+/* 起動の読み込み中（スクリプトが動かないときの知らせを含む） */
+.boot {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  font-size: 18px;
+  color: var(--sub);
+  text-align: center;
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
