@@ -10,7 +10,10 @@ import { DeviceProfileSet } from '../Core/Device/DeviceProfile.js';
 const here = path.dirname(fileURLToPath(import.meta.url));
 
 export const TestSupport = {
-  ParamsFile: 'params-v1.1.json',
+  /** active.json が指すパラメータ（v1.2.0 は v1.1.0 に Web 版の手持ちの練習の値を加えた版）。 */
+  ParamsFile: 'params-v1.2.json',
+  /** ひとつ前の版（その版で測った記録の解析をやり直すために残す）。 */
+  ParamsV11File: 'params-v1.1.json',
   ProfilesFile: 'device-profiles-v1.3.json',
   DevProfilesFile: 'device-profiles-dev.json',
 

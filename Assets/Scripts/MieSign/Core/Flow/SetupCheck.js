@@ -1,4 +1,7 @@
 // 計測前の 7 項目の確かめ（元: Core/Flow/SetupCheck.cs）。すべてそろった状態が 3 秒続いたら始められる。
+// Web 版の「手に持って測る練習」では、「端末の固定」の代わりに「端末の揺れ」を確かめる（直近の揺れの平均で見る）。
+
+import { Stats } from '../Util/Stats.js';
 
 export const SetupItem = Object.freeze({
   FacePosition: 'FacePosition', Distance: 'Distance', FaceAngle: 'FaceAngle', Brightness: 'Brightness',
@@ -24,11 +27,20 @@ export function setupInput(o) {
 export class SetupCheck {
   static Items = ITEMS;
 
-  constructor(p, profile) {
+  /** options.handheld：手に持って測る（パラメータに handheld の項目がある版だけ）。 */
+  constructor(p, profile, options = {}) {
     if (!p) throw new TypeError('p がありません');
     if (!profile) throw new TypeError('profile がありません');
     this._p = p;
     this._profile = profile;
+    this._handheld = options?.handheld === true && p.handheld != null;
+    // 手持ちのときの直近の揺れ（時刻・回転の速さ・直線の加速度）
+    this._motionT = [];
+    this._motionRotation = [];
+    this._motionAccel = [];
+    /** 手持ちのときの、直近 handheld.setup.windowSec の回転の速さ（度/秒）と直線の加速度（g）の平均。 */
+    this.meanRotationDegPerSec = NaN;
+    this.meanLinearAccelG = NaN;
     this._pass = new Array(ITEMS.length).fill(false);
     this._hint = new Array(ITEMS.length).fill(null);
     this._stillSince = NaN;
@@ -39,13 +51,17 @@ export class SetupCheck {
   }
 
   get ready() { return this.allPassed && this.stableSec >= this._p.setup.requiredStableSec; }
+  get handheld() { return this._handheld; }
   get requiredStableSec() { return this._p.setup.requiredStableSec; }
 
   passed(item) { return this._pass[ITEMS.indexOf(item)]; }
 
   hint(item) { const i = ITEMS.indexOf(item); return this._pass[i] ? null : this._hint[i]; }
 
-  static label(item) {
+  /** この確かめでの項目の名前（手持ちのときは「端末の揺れ」）。 */
+  labelOf(item) { return SetupCheck.label(item, this._handheld); }
+
+  static label(item, handheld = false) {
     switch (item) {
       case SetupItem.FacePosition: return '顔の位置';
       case SetupItem.Distance: return '距離';
@@ -53,13 +69,14 @@ export class SetupCheck {
       case SetupItem.Brightness: return '明るさ';
       case SetupItem.EyesOpen: return '目の開き';
       case SetupItem.FrameRate: return 'コマ数';
-      case SetupItem.DeviceStill: return '端末の固定';
+      case SetupItem.DeviceStill: return handheld ? '端末の揺れ' : '端末の固定';
       default: return String(item);
     }
   }
 
   reset() {
     this._stillSince = NaN;
+    this._clearMotion();
     this._allSince = NaN;
     this.allPassed = false;
     this.stableSec = 0;
@@ -121,7 +138,16 @@ export class SetupCheck {
     // 端末の固定：deviceStillSec のあいだ、ほとんど動いていない
     if (!x.motionAvailable) {
       this._stillSince = NaN;
+      this._clearMotion();
       this._set(SetupItem.DeviceStill, true, null);
+    } else if (this._handheld) {
+      // 手持ち：直近 windowSec の揺れの平均が上限以内の状態が deviceStillSec 続く（手の細かいふるえで数え直さないように平均で見る）
+      const h = this._p.handheld;
+      this._addMotion(t, x.rotationDegPerSec, x.linearAccelG, h.setupWindowSec);
+      const still = this.meanRotationDegPerSec <= h.setupMaxMeanRotationDegPerSec && this.meanLinearAccelG <= h.setupMaxMeanLinearAccelG;
+      if (!still) this._stillSince = NaN;
+      else if (Number.isNaN(this._stillSince)) this._stillSince = t;
+      this._set(SetupItem.DeviceStill, still && t - this._stillSince >= s.deviceStillSec, 'ひじを机やひざにのせて、揺らさずに持ってください');
     } else {
       const still = x.linearAccelG <= s.deviceStillMaxLinearAccelG && x.rotationDegPerSec <= s.deviceStillMaxRotationDegPerSec;
       if (!still) this._stillSince = NaN;
@@ -145,6 +171,29 @@ export class SetupCheck {
     if (!Number.isNaN(lo)) return lo;
     if (!Number.isNaN(hi)) return hi;
     return 0;
+  }
+
+  _addMotion(t, rotation, accel, windowSec) {
+    this._motionT.push(t);
+    this._motionRotation.push(rotation);
+    this._motionAccel.push(accel);
+    let k = 0;
+    while (k < this._motionT.length && this._motionT[k] < t - windowSec) k++;
+    if (k > 0) {
+      this._motionT.splice(0, k);
+      this._motionRotation.splice(0, k);
+      this._motionAccel.splice(0, k);
+    }
+    this.meanRotationDegPerSec = Stats.mean(this._motionRotation);
+    this.meanLinearAccelG = Stats.mean(this._motionAccel);
+  }
+
+  _clearMotion() {
+    this._motionT.length = 0;
+    this._motionRotation.length = 0;
+    this._motionAccel.length = 0;
+    this.meanRotationDegPerSec = NaN;
+    this.meanLinearAccelG = NaN;
   }
 
   _set(item, pass, hint) {

@@ -19,6 +19,7 @@ python3 -m http.server 8000
 
 - `?dev=1` を付けて開くと、設定に開発・検証用の機能（目の追跡の確認・映像の確認・人工の対象者）が出ます。
 - Web 版の端末プロファイルは左右の対応（検証 V-01）がまだ確かめられていないため、計測はすべて練習として扱います（Unity 版と同じ扱い）。
+- 仕様では端末をアームかスタンドに固定して測ります。それらがないときは、設定の「手に持って測る（練習として記録します）」で手に持ったまま測れます（Web 版だけの機能）。いつも練習として記録し、結果と報告書に「手持ちの練習」と計測中の端末の揺れの大きさを出します。位置合わせでは「端末の固定」の代わりに「端末の揺れ」（直近 0.5 秒の揺れの平均）を確かめます。大きく動かしたときの中止は、固定のときと同じです。
 
 ## 対応するブラウザ
 
@@ -38,6 +39,6 @@ Node.js 22 以降で、解析・判定・進行・保存などのテスト（Uni
 - `index.html`：入り口
 - `Assets/Scripts/MieSign/Core/`：解析・判定・進行・保存・報告書（Unity 版の Core を移したもの）
 - `Assets/Scripts/MieSign/App/`：カメラ・目の追跡・映像・画面・計測の流れ（ブラウザ用）
-- `Assets/StreamingAssets/MieSign/config/`：判定パラメータと端末プロファイル（Unity 版と同じ JSON）
+- `Assets/StreamingAssets/MieSign/config/`：判定パラメータと端末プロファイル（Unity 版と同じ JSON。パラメータの v1.2.0 は、v1.1.0 に Web 版の手持ちの練習の値 `handheld` を加えた版）
 - `Assets/MieSign/`：画面の見た目（CSS）・モデル・第三者のライセンス
 - `Assets/Plugins/MediaPipe/`：MediaPipe Tasks Vision（npm の配布物を変えずに同梱）

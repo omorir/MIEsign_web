@@ -38,7 +38,9 @@ export const ResultScreen = {
     const root = Ui.el('main', 've');
     root.appendChild(Ui.title('計測の結果'));
     if (r.simulated) root.appendChild(Ui.note('人工の対象者で通した計測です（開発用）。判定には使いません。'));
-    else if (r.kind === MeasurementKind.Practice) root.appendChild(Ui.note('練習の計測です。シリーズには数えません。'));
+    else if (r.kind === MeasurementKind.Practice) root.appendChild(Ui.note(r.handheld ? ResultTexts.HandheldNote : '練習の計測です。シリーズには数えません。'));
+    const handheldAdvice = ResultTexts.handheldAdvice(r);
+    if (handheldAdvice) root.appendChild(Ui.note(handheldAdvice));
     if (r.kind === MeasurementKind.Validation)
       root.appendChild(Ui.note('検証の計測です（' + ValidationCatalog.label(r.validationTest, r.validationCondition) + '）。シリーズには数えません。'));
     if (v.error) {
@@ -84,7 +86,9 @@ export const ResultScreen = {
     if (!Number.isNaN(r.validFrameRatio)) q.appendChild(Ui.row('有効なコマ', fixed(r.validFrameRatio * 100, 0) + '%'));
     if (!Number.isNaN(r.measuredFps)) q.appendChild(Ui.row('コマ数', '毎秒 ' + Format.fixed1(r.measuredFps)));
     if (!Number.isNaN(r.medianDistanceCm)) q.appendChild(Ui.row('距離', fixed(r.medianDistanceCm, 0) + ' cm'));
-    q.appendChild(Ui.row('計測の種類', r.simulated ? '人工の対象者（開発用）' : r.kind === MeasurementKind.Real ? '本番' : r.kind === MeasurementKind.Validation ? '検証' : '練習'));
+    q.appendChild(Ui.row('計測の種類', r.simulated ? '人工の対象者（開発用）' : r.kind === MeasurementKind.Real ? '本番'
+      : r.kind === MeasurementKind.Validation ? '検証' : r.handheld ? '手持ちの練習' : '練習'));
+    if (r.handheld) q.appendChild(Ui.row('端末の揺れ', ResultTexts.shakeText(r)));
     if (r.kind === MeasurementKind.Validation) {
       q.appendChild(Ui.row('検証', ValidationCatalog.label(r.validationTest, r.validationCondition)));
       q.appendChild(Ui.row('パラメータの版', r.paramsVersion));

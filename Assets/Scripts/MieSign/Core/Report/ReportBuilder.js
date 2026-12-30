@@ -63,11 +63,13 @@ export const ReportBuilder = {
 
   kindName(r) {
     return r.simulated ? '人工の対象者（開発用。判定には使いません）' : r.kind === MeasurementKind.Real ? '本番（シリーズに数えます）'
-      : r.kind === MeasurementKind.Validation ? '検証（シリーズに数えません）' : '練習（シリーズに数えません）';
+      : r.kind === MeasurementKind.Validation ? '検証（シリーズに数えません）'
+        : r.handheld ? '手持ちの練習（シリーズに数えません）' : '練習（シリーズに数えません）';
   },
 
   kindShort(r) {
-    return r.simulated ? '人工' : r.kind === MeasurementKind.Real ? '本番' : r.kind === MeasurementKind.Validation ? '検証' : '練習';
+    return r.simulated ? '人工' : r.kind === MeasurementKind.Real ? '本番' : r.kind === MeasurementKind.Validation ? '検証'
+      : r.handheld ? '手持ち練習' : '練習';
   },
 };
 
@@ -91,6 +93,13 @@ function targetSection(w, x, r) {
   if (!Number.isNaN(r.validFrameRatio)) w.row('有効なコマ', (r.validFrameRatio * 100).toFixed(0) + '%');
   if (!Number.isNaN(r.measuredFps)) w.row('コマ数', '毎秒' + r.measuredFps.toFixed(1));
   if (!Number.isNaN(r.medianDistanceCm)) w.row('距離', r.medianDistanceCm.toFixed(0) + 'cm');
+  if (r.handheld) {
+    // Web 版の「手に持って測る練習」：仕様では端末をアームかスタンドに固定する（S-09）
+    w.row('持ち方', '手に持って測りました（アームやスタンドに固定していません）');
+    w.row('端末の揺れ', ResultTexts.shakeText(r, true));
+    const advice = ResultTexts.handheldAdvice(r);
+    if (advice) w.row('手持ちの注意', advice);
+  }
   w.row('目元の動画', !r.videoFile ? 'なし'
     : x.videoIncluded ? '一緒に書き出しました'
       : x.videoDeleted ? '削除しました（記録は残っています）'

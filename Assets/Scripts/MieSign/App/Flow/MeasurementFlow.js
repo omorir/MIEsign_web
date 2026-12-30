@@ -24,6 +24,7 @@ import { CameraFaceSource } from '../Stimulus/FaceImageSource.js';
 import { StimulusArea } from '../Stimulus/StimulusPanel.js';
 import { PlayState, runConditions } from '../Stimulus/StimulusPlayer.js';
 import { SafetyInputReader } from '../Safety/SafetyInputReader.js';
+import { MotionStats } from '../../Core/Safety/MotionStats.js';
 import { EyeVideoRecorder, EyeVideoWriters } from '../Video/EyeVideo.js';
 import { AppVersions, DeviceContext } from '../Platform/DeviceContext.js';
 import { NativeDevice } from '../Platform/NativeDevice.js';
@@ -65,6 +66,9 @@ export class MeasurementFlow {
     this._lumCtx = null;
     this._countdownEnd = 0;
     this._record = null;
+    // 手持ちの計測のあいだの揺れの集計
+    this._motionStats = null;
+    this._onMotionSample = s => this._motionStats?.add(s);
     this._onTracked = (t, source, w, h, lm) => this._onTrackedFrame(t, source, w, h, lm);
     this._onRunEnded = player => { this._runEnded(player).catch(e => console.error(e)); };
 
@@ -92,6 +96,10 @@ export class MeasurementFlow {
   get countdownRemaining() { return Math.max(0, this._countdownEnd - HostClock.now); }
   /** 練習モード（設定）。結果に数えない計測にする。 */
   get userPractice() { return this._app.settings.practiceMode; }
+  /** 手に持って測る練習を選べるか（パラメータに handheld の項目がある版だけ）。 */
+  get handheldAvailable() { return this.params?.handheld != null; }
+  /** 手に持って測る（設定）。仕様の S-09（手で持たない）の外なので、いつも練習にする。 */
+  get handheld() { return this._app.settings.handheldMode && this.handheldAvailable; }
   /** 検証用のモード（開発用の機能を出しているときだけ）。オンのあいだの計測は「検証」としてシリーズに数えない。 */
   get validationActive() { return this._app.settings.validationMode && MeasurementFlow.developmentOptionsAvailable; }
 
@@ -167,6 +175,11 @@ export class MeasurementFlow {
     await this._app.saveSettings();
   }
 
+  async setHandheld(on) {
+    this._app.settings.handheldMode = on;
+    await this._app.saveSettings();
+  }
+
   setSimulated(on) { this.simulated = on && MeasurementFlow.developmentOptionsAvailable; }
   setSimulatePause(on) { this.simulatePause = on; }
   setSimulateUnresponsive(on) { this.simulateUnresponsive = on; }
@@ -215,6 +228,7 @@ export class MeasurementFlow {
       profilePracticeOnly: profile.practiceOnly,
       trackingVerified: profile.trackingVerified,
       userChosePractice: this.userPractice || this.simulated,
+      handheld: this.handheld,
       series,
     });
     const gate = StartGate.evaluate(x, this.params);
@@ -258,7 +272,7 @@ export class MeasurementFlow {
     this._faceLum = this._bgLum = NaN;
     this._lumT = -Infinity;
     const profile = this.profile;
-    this._setup = new SetupCheck(this.params, profile);
+    this._setup = new SetupCheck(this.params, profile, { handheld: this.handheld });
     this._setupProfile = profile;
     const orientation = DeviceContext.currentOrientation();
     if (this.simulated) {
@@ -301,7 +315,7 @@ export class MeasurementFlow {
             this._goToSetup();
             break;
           }
-          this._setup = new SetupCheck(this.params, this.profile);
+          this._setup = new SetupCheck(this.params, this.profile, { handheld: this.handheld });
           this._setupProfile = this.profile;
         }
         this._updateSetup(now);
@@ -471,8 +485,9 @@ export class MeasurementFlow {
     const startUtc = new Date();
     const id = MeasurementStore.newId(startUtc);
     const gate = this.gate;
+    const handheld = this.handheld;
     const kind = this.validationActive ? MeasurementKind.Validation
-      : gate != null && gate.kind === MeasurementKind.Real && !this.simulated && !this.userPractice ? MeasurementKind.Real : MeasurementKind.Practice;
+      : gate != null && gate.kind === MeasurementKind.Real && !this.simulated && !this.userPractice && !handheld ? MeasurementKind.Real : MeasurementKind.Practice;
     const tracking = this.tracking;
     const cam = tracking.camera;
     let fov = cam ? cam.horizontalFovDeg : NaN;
@@ -514,8 +529,13 @@ export class MeasurementFlow {
       // ブラウザからは画面の明るさを読めない
       screenBrightness: NaN,
       simulated: this.simulated,
+      handheld,
     });
     this._record = r;
+    // 手持ちのときは、計測のあいだの端末の揺れを集めて記録に残す
+    SafetyInputReader.removeMotionListener(this._onMotionSample);
+    this._motionStats = handheld ? new MotionStats() : null;
+    if (handheld) SafetyInputReader.addMotionListener(this._onMotionSample);
 
     let face = this._app.faceSource;
     if (!this.simulated) {
@@ -574,6 +594,7 @@ export class MeasurementFlow {
     r.endUtc = new Date(r.startUtc.getTime() + Math.max(0, player.endT - player.startT) * 1000);
     r.pauseCount = player.pauseCount;
     r.totalPauseSec = player.totalPauseSec;
+    this._endMotionStats(r);
     const frames = tracking.recorded.slice();
     const timings = player.timings.slice();
     const stimulus = player.frames.slice();
@@ -710,7 +731,25 @@ export class MeasurementFlow {
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
+  /** 手持ちの計測の揺れの集計を止め、記録に書く。 */
+  _endMotionStats(r) {
+    SafetyInputReader.removeMotionListener(this._onMotionSample);
+    const stats = this._motionStats;
+    this._motionStats = null;
+    if (!stats || !r?.handheld) return;
+    const m = stats.summary();
+    r.motionSamples = m.samples;
+    r.rotationMedianDegPerSec = m.rotationMedianDegPerSec;
+    r.rotationLargeDegPerSec = m.rotationLargeDegPerSec;
+    r.linearAccelMedianG = m.linearAccelMedianG;
+    r.linearAccelLargeG = m.linearAccelLargeG;
+    const limit = this.params.handheld?.largeShakeMedianRotationDegPerSec;
+    r.largeShake = Number.isFinite(limit) && m.rotationMedianDegPerSec > limit;
+  }
+
   stopSensing() {
+    SafetyInputReader.removeMotionListener(this._onMotionSample);
+    this._motionStats = null;
     const tracking = this.tracking;
     tracking.frameProcessed.delete(this._onTracked);
     tracking.previewEnabled = false;

@@ -3,6 +3,7 @@
 // 確率を強調しない。例外は決まった注意書き Disclaimer だけ。
 
 import { SessionResult, UnmeasurableReason, FrameInvalidReason, AbortReason, SeriesStatus } from '../Models/Enums.js';
+import { fixed } from '../Util/MathUtil.js';
 
 export const ResultTexts = {
   /** 結果画面にいつも出す注意書き（この文だけは「診断」「視力」を含んでよい）。 */
@@ -80,6 +81,30 @@ export const ResultTexts = {
       case AbortReason.CameraError: return 'カメラが使えなくなったため中止しました';
       default: return '中止しました';
     }
+  },
+
+  // ---------------- 手持ち（Web 版の「手に持って測る練習」） ----------------
+
+  HandheldNote: '手に持って測った練習の計測です。手の揺れで正しく測れないことがあるため、シリーズには数えません。',
+
+  /** 計測中の端末の揺れ（手持ちの計測だけに使う）。detailed：報告書向けに直線の加速度も出す。 */
+  shakeText(r, detailed = false) {
+    const rot = Number.isFinite(r.rotationMedianDegPerSec);
+    const acc = Number.isFinite(r.linearAccelMedianG);
+    if (!(r.motionSamples > 0) || (!rot && !acc)) return '分かりません（動きのセンサーの値が届きませんでした）';
+    const parts = [];
+    if (rot) parts.push('回転の速さ ふだん毎秒' + fixed(r.rotationMedianDegPerSec, 1) + '度・大きいとき毎秒' + fixed(r.rotationLargeDegPerSec, 1) + '度');
+    if (acc && (detailed || !rot)) parts.push('加速度 ふだん' + fixed(r.linearAccelMedianG, 3) + 'g・大きいとき' + fixed(r.linearAccelLargeG, 3) + 'g');
+    return parts.join('、') + (r.largeShake ? '（大きめ）' : '');
+  },
+
+  /** 手持ちの計測のあとの助言（なければ null）。 */
+  handheldAdvice(r) {
+    if (!r.handheld) return null;
+    if (r.result === SessionResult.Aborted && r.abortReason === AbortReason.DeviceMoved)
+      return '手持ちでは、端末を大きく傾けたり動かしたりすると止まります。両手で持ち、ひじを机やひざにのせて測り直してください。';
+    if (r.largeShake) return '揺れが大きめでした。両手で持ち、ひじを机やひざにのせると揺れが小さくなります。';
+    return null;
   },
 
   // ---------------- シリーズ ----------------

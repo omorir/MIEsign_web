@@ -21,8 +21,9 @@ describe('ParamsTests', () => {
   });
 
   test('Loads_V11_WithFixedValuesFromProposal', () => {
-    const p = TestSupport.params();
+    const p = ParamsParser.parse(TestSupport.readConfig(TestSupport.ParamsV11File));
     assert.equal(p.version, '1.1.0');
+    assert.equal(p.handheld, null, 'v1.1.0 には手持ちの練習の値がない');
     assert.equal(p.fixed.leftTrials, 10);
     assert.equal(p.fixed.rightTrials, 10);
     assert.equal(p.fixed.blankTrials, 10);
@@ -47,6 +48,51 @@ describe('ParamsTests', () => {
     assert.equal(p.stimulus.graySrgb, 0.5);
     assert.equal(p.pursuit.fallbackMinDisplacementDeg, 4.5);
     assert.equal(p.okn.fallbackSlowPhaseVelocityDegPerSec, 3.0);
+  });
+
+  test('Loads_V12_AsV11PlusHandheld', () => {
+    // v1.2.0 は v1.1.0 の値を変えずに handheld を加えた版（判定・安全の値は同じ）
+    const v11 = parseJson(TestSupport.readConfig(TestSupport.ParamsV11File));
+    const v12 = parseJson(TestSupport.readConfig(TestSupport.ParamsFile));
+    const changed = new Set(['version', 'notes', 'addedIn12', 'handheld']);
+    for (const key of new Set([...Object.keys(v11), ...Object.keys(v12)]))
+      if (!changed.has(key)) assert.deepEqual(v12[key], v11[key], key);
+    assert.deepEqual(v12.addedIn12, ['handheld']);
+    const p = TestSupport.params();
+    assert.equal(p.version, '1.2.0');
+    assert.deepEqual(p.handheld, {
+      setupWindowSec: 0.5, setupMaxMeanRotationDegPerSec: 6.0, setupMaxMeanLinearAccelG: 0.05, largeShakeMedianRotationDegPerSec: 3.0,
+    });
+    assert.deepEqual(p.safety, ParamsParser.parse(TestSupport.readConfig(TestSupport.ParamsV11File)).safety, '大きく動いたときの中止の基準は変えない');
+  });
+
+  test('BothParamFilesAreListedForTheWeb', () => {
+    const list = parseJson(TestSupport.readConfig('files.json')).files;
+    for (const f of [TestSupport.ParamsFile, TestSupport.ParamsV11File, TestSupport.ProfilesFile, TestSupport.DevProfilesFile, 'active.json'])
+      assert.ok(list.includes(f), f);
+  });
+
+  for (const [key, value, why] of [
+    ['maxMeanRotationDegPerSec', '2', '端末の固定の基準（毎秒3度）より厳しい'],
+    ['maxMeanLinearAccelG', '0.01', '端末の固定の基準（0.02g）より厳しい'],
+    ['maxMeanRotationDegPerSec', '31', '範囲の外'],
+    ['windowSec', '5', '範囲の外'],
+  ]) {
+    test(`HandheldOutOfRange_StopsLoading(${key}, ${value})`, () => {
+      const json = TestSupport.replaceNumber(TestSupport.readConfig(TestSupport.ParamsFile), key, value);
+      assert.throws(() => ParamsParser.parse(json), ConfigException, why);
+    });
+  }
+
+  test('HandheldLooserThanTheMotionAbort_StopsLoading', () => {
+    let json = TestSupport.replaceNumber(TestSupport.readConfig(TestSupport.ParamsFile), 'rotationRateDegPerSec', '20');
+    json = TestSupport.replaceNumber(json, 'maxMeanRotationDegPerSec', '25');
+    assert.throws(() => ParamsParser.parse(json), /大きく動いたときの中止の基準/);
+  });
+
+  test('HandheldWithAMissingKey_StopsLoading', () => {
+    const json = TestSupport.readConfig(TestSupport.ParamsFile).split('"largeShakeMedianRotationDegPerSec"').join('"largeShakeX"');
+    assert.throws(() => ParamsParser.parse(json), ConfigException);
   });
 
   for (const [key, value] of [

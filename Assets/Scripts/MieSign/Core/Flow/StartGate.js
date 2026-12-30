@@ -10,7 +10,7 @@ export const StartBlock = Object.freeze({
 
 export const PracticeReason = Object.freeze({
   DevelopmentProfile: 'DevelopmentProfile', TrackingNotVerified: 'TrackingNotVerified',
-  IntervalNotElapsed: 'IntervalNotElapsed', UserChosePractice: 'UserChosePractice',
+  IntervalNotElapsed: 'IntervalNotElapsed', UserChosePractice: 'UserChosePractice', Handheld: 'Handheld',
 });
 
 export class StartGateInput {
@@ -22,6 +22,8 @@ export class StartGateInput {
     this.profilePracticeOnly = false;
     this.trackingVerified = false;
     this.userChosePractice = false;
+    /** 手に持って測る（Web 版の手持ちの練習）。 */
+    this.handheld = false;
     this.series = null; // SeriesJudge.checkStart の結果
     Object.assign(this, o);
   }
@@ -62,6 +64,7 @@ export const StartGate = {
       else r.blocks.push(StartBlock.IntervalNotElapsed);
     }
     if (x.userChosePractice) r.practiceReasons.push(PracticeReason.UserChosePractice);
+    if (x.handheld) r.practiceReasons.push(PracticeReason.Handheld);
     return r;
   },
 
@@ -82,6 +85,7 @@ export const StartGate = {
       case PracticeReason.TrackingNotVerified: return 'この端末では左右の対応（検証 V-01）をまだ確かめていないため、練習として測ります。';
       case PracticeReason.IntervalNotElapsed: return '前回の計測から' + hours(p) + '時間たっていないため、練習として測ります。';
       case PracticeReason.UserChosePractice: return '練習として測ります。';
+      case PracticeReason.Handheld: return '手に持って測るため、練習として測ります（手の揺れで正しく測れないことがあるため）。';
       default: return String(r);
     }
   },

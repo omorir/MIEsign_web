@@ -23,6 +23,8 @@ export class AppSettings {
     this.mode = StimulusMode.Grating;
     /** 練習モード：結果に数えない計測にする（取扱説明書「練習したいとき」）。 */
     this.practiceMode = false;
+    /** 手に持って測る（Web 版の手持ちの練習）。仕様の S-09 の外なので、オンのあいだの計測はいつも練習にする。 */
+    this.handheldMode = false;
     /** アプリを開くときにパスコードや顔認証を求める（Web 版では使わない）。 */
     this.lockEnabled = false;
     /** 記録をクラウドへの自動バックアップに含める（Web 版では使わない）。 */
@@ -67,6 +69,7 @@ export class AppSettings {
       .prop('subjectId', this.subjectId ?? '')
       .prop('mode', this.mode === StimulusMode.Face ? 'face' : 'grating')
       .prop('practiceMode', this.practiceMode)
+      .prop('handheldMode', this.handheldMode)
       .prop('lockEnabled', this.lockEnabled)
       .prop('backupEnabled', this.backupEnabled)
       .prop('textSize', this.textSize)
@@ -89,6 +92,7 @@ export class AppSettings {
     if (is('subjectId', JsonKind.String)) s.subjectId = v.subjectId;
     if (is('mode', JsonKind.String)) s.mode = v.mode === 'face' ? StimulusMode.Face : StimulusMode.Grating;
     if (is('practiceMode', JsonKind.Bool)) s.practiceMode = v.practiceMode;
+    if (is('handheldMode', JsonKind.Bool)) s.handheldMode = v.handheldMode;
     if (is('lockEnabled', JsonKind.Bool)) s.lockEnabled = v.lockEnabled;
     if (is('backupEnabled', JsonKind.Bool)) s.backupEnabled = v.backupEnabled;
     if (is('textSize', JsonKind.String) && Object.prototype.hasOwnProperty.call(TextSizeSetting, v.textSize)) s.textSize = v.textSize;

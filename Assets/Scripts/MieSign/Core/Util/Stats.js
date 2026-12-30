@@ -25,6 +25,17 @@ export const Stats = {
     return (n % 2 === 1) ? list[(n - 1) / 2] : 0.5 * (list[n / 2 - 1] + list[n / 2]);
   },
 
+  /** q（0〜1）の分位点。並べた値の間は直線で補う（q = 0.5 は中央値と同じ）。 */
+  percentile(xs, q) {
+    const list = Array.from(xs);
+    if (list.length === 0 || !(q >= 0 && q <= 1)) return NaN;
+    list.sort((a, b) => a - b);
+    const pos = q * (list.length - 1);
+    const i = Math.floor(pos);
+    const f = pos - i;
+    return i + 1 < list.length ? list[i] + (list[i + 1] - list[i]) * f : list[i];
+  },
+
   /** ケンドールの τb。 */
   kendallTauB(x, y) {
     const n = Math.min(x.length, y.length);

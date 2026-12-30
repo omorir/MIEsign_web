@@ -94,7 +94,9 @@ export const HomeScreen = {
     start.style.fontSize = u(Ui.TitleSize);
     Ui.setEnabled(start, flow.subjectId != null && gate != null && gate.canStart);
     root.appendChild(start);
-    root.appendChild(Ui.small('計測は約4分です。端末をアームやスタンドに固定し、対象の方が楽な姿勢でいることを確かめてから始めます。'));
+    root.appendChild(Ui.small(flow.handheld
+      ? '計測は約4分です。手持ちの練習では、端末を両手で持ってひじを机やひざにのせ、対象の方が楽な姿勢でいることを確かめてから始めます。'
+      : '計測は約4分です。端末をアームやスタンドに固定し、対象の方が楽な姿勢でいることを確かめてから始めます。'));
 
     root.appendChild(HomeScreen.modeRow(flow));
     root.appendChild(HomeScreen.bottomBar(app, true));

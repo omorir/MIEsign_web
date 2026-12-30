@@ -206,6 +206,13 @@ export const ParamsParser = {
         roiScaleFromDetection: r.num('tracking.roiScaleFromDetection', 1.0, 3.0),
         roiScaleFromLandmarks: r.num('tracking.roiScaleFromLandmarks', 1.0, 3.0),
       },
+      // Web 版の「手に持って測る練習」（v1.2.0 で加えた）。この項目のない版では null にし、手持ちの練習を出さない
+      handheld: jsonAt(root, 'handheld') === undefined ? null : {
+        setupWindowSec: r.num('handheld.setup.windowSec', 0.1, 3),
+        setupMaxMeanRotationDegPerSec: r.num('handheld.setup.maxMeanRotationDegPerSec', 0.5, 30),
+        setupMaxMeanLinearAccelG: r.num('handheld.setup.maxMeanLinearAccelG', 0.005, 0.2),
+        largeShakeMedianRotationDegPerSec: r.num('handheld.result.largeShakeMedianRotationDegPerSec', 0.5, 30),
+      },
     };
 
     r.throwIfErrors();
@@ -246,4 +253,12 @@ function validateConsistency(p) {
     throw new ConfigException('安全のための設定（平均の明るさ・向きの反転なし・赤なし）は外せません');
   if (p.fixed.preGraySec + p.fixed.stimulusSec !== p.fixed.trialDurationSec)
     throw new ConfigException('試行の長さが合いません');
+  const h = p.handheld;
+  if (h) {
+    // 手持ちの位置合わせの基準は、固定の基準よりゆるく、大きく動いたときの中止の基準より厳しくする
+    if (h.setupMaxMeanRotationDegPerSec < p.setup.deviceStillMaxRotationDegPerSec || h.setupMaxMeanLinearAccelG < p.setup.deviceStillMaxLinearAccelG)
+      throw new ConfigException('手持ちの位置合わせの基準が、端末の固定の基準より厳しくなっています');
+    if (h.setupMaxMeanRotationDegPerSec >= p.safety.motionAbortRotationRateDegPerSec || h.setupMaxMeanLinearAccelG >= p.safety.motionAbortLinearAccelG)
+      throw new ConfigException('手持ちの位置合わせの基準が、大きく動いたときの中止の基準をこえています');
+  }
 }

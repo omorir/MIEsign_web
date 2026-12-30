@@ -1,6 +1,6 @@
 {
-  "_comment": "アプリが読む設定ファイルの名前。版を上げたら、新しいファイルを置いてここを書き換える。古い版は Docs/config-history/ に移す。",
-  "params": "params-v1.1.json",
+  "_comment": "アプリが読む設定ファイルの名前。版を上げたら、新しいファイルを置いてここを書き換える。Web 版では古い版のパラメータもこのフォルダに残して files.json に載せる（その版で測った記録の解析をやり直せるように）。",
+  "params": "params-v1.2.json",
   "deviceProfiles": "device-profiles-v1.3.json",
   "developmentProfiles": "device-profiles-dev.json"
 }

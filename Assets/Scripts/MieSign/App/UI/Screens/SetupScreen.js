@@ -1,8 +1,9 @@
 // 位置合わせ（元: App/UI/Screens/SetupScreen.cs。設計書の画面②）：左にカメラの映像と顔の枠、右に「準備の確認」の7項目。
 // すべて合格した状態が3秒続くと「開始」を押せる。カメラの映像は画面に出すだけで保存しない。
+// Web 版の「手に持って測る練習」では、題に「手持ちの練習」と出し、「端末の固定」の代わりに「端末の揺れ」を確かめる。
 
 import { Ui, u } from '../Ui.js';
-import { SetupCheck } from '../../../Core/Flow/SetupCheck.js';
+import { SetupCheck, SetupItem } from '../../../Core/Flow/SetupCheck.js';
 
 const Pass = Ui.rgb(0.18, 0.55, 0.30);
 const Wait = Ui.rgb(0.62, 0.62, 0.60);
@@ -12,7 +13,8 @@ export const SetupScreen = {
     const app = flow.app;
     const v = { marks: [], hints: [] };
     const root = Ui.el('main', 've');
-    root.appendChild(Ui.title('位置合わせ'));
+    const handheld = flow.setup ? flow.setup.handheld : flow.handheld;
+    root.appendChild(Ui.title(handheld ? '位置合わせ（手持ちの練習）' : '位置合わせ'));
 
     const columns = Ui.el('div', 'row');
     columns.style.alignItems = 'flex-start';
@@ -50,6 +52,7 @@ export const SetupScreen = {
     frame.appendChild(previewNote);
     left.appendChild(frame);
     left.appendChild(Ui.body('顔を枠に合わせてください。', Ui.SubText));
+    if (handheld) left.appendChild(Ui.body('両手で持ち、ひじを机やひざにのせてください。大きく動かすと計測は止まります。', Ui.Caution));
     left.appendChild(Ui.small('カメラの映像は、ここに出すだけで保存しません。'));
 
     // 右：準備の確認
@@ -72,7 +75,7 @@ export const SetupScreen = {
       mark.setAttribute('aria-hidden', 'true');
       const texts = Ui.el('div', 've');
       texts.style.flex = '1 1 auto';
-      const name = Ui.body(SetupCheck.label(SetupCheck.Items[i]));
+      const name = Ui.body(SetupCheck.label(SetupCheck.Items[i], handheld));
       const state = Ui.el('span', 'sr-only');
       name.appendChild(state);
       texts.appendChild(name);
@@ -130,7 +133,11 @@ export const SetupScreen = {
         v.marks[i].mark.textContent = ok ? '●' : '○';
         v.marks[i].mark.style.color = ok ? Pass : Wait;
         v.marks[i].state.textContent = ok ? '（よい）' : '（まだ）';
-        v.hints[i].textContent = ok ? '' : check.hint(item) ?? '';
+        let hint = ok ? '' : check.hint(item) ?? '';
+        // 手持ちで動きのセンサーが使えないときは、揺れを確かめていないことを出す
+        if (ok && handheld && item === SetupItem.DeviceStill && flow.lastSetupInput && !flow.lastSetupInput.motionAvailable)
+          hint = '動きのセンサーが使えないため、揺れは確かめていません';
+        v.hints[i].textContent = hint;
       }
       if (check.ready) v.status.textContent = '準備ができました。「開始」を押すと5秒後に始まります。';
       else if (check.allPassed)

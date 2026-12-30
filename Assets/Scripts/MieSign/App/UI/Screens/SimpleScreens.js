@@ -72,10 +72,16 @@ export const CountdownScreen = {
     const h = Ui.el('h1', 'sr-only');
     h.textContent = 'カウントダウン';
     root.appendChild(h);
-    const text = Ui.body('合図の音が鳴るまでに、画面の見えない位置へ移ってください。');
+    // Web 版の「手に持って測る練習」では、持っている人は離れられないので、画面が見えない側から持つように伝える
+    const handheld = flow.setup ? flow.setup.handheld : flow.handheld;
+    const text = Ui.body(handheld
+      ? '合図の音が鳴るまでに、端末を両手で持って対象の方の顔に向け、画面が見えない側から支えてください。'
+      : '合図の音が鳴るまでに、画面の見えない位置へ移ってください。');
     text.style.textAlign = 'center';
     root.appendChild(text);
-    const sub = Ui.body('合図の音のあと、声をかけたり物音を立てたりせずに、終わりの合図の音まで約4分待ちます。', Ui.SubText);
+    const sub = Ui.body(handheld
+      ? '合図の音のあと、声をかけたり物音を立てたりせずに、そのまま持って終わりの合図の音まで約4分待ちます。'
+      : '合図の音のあと、声をかけたり物音を立てたりせずに、終わりの合図の音まで約4分待ちます。', Ui.SubText);
     sub.style.textAlign = 'center';
     root.appendChild(sub);
     const stop = Ui.secondaryButton('やめる', () => flow.cancelToHome());

@@ -26,8 +26,8 @@ function hookTouches() {
   window.addEventListener('blur', () => { touchState.escape = false; touchState.touches = 0; });
 }
 
-/** 最後に届いた動きのセンサーの値（ページ全体で 1 つ）。 */
-const motionState = { listening: false, available: false, sample: null };
+/** 最後に届いた動きのセンサーの値（ページ全体で 1 つ）。listeners には届くたびに渡す（手持ちの揺れの集計）。 */
+const motionState = { listening: false, available: false, sample: null, listeners: new Set() };
 
 function onMotion(e) {
   const s = motionSample();
@@ -62,6 +62,9 @@ function onMotion(e) {
   if (s.hasGravity || s.hasLinearAccel || s.hasRotation) {
     motionState.available = true;
     motionState.sample = s;
+    for (const f of motionState.listeners) {
+      try { f(s); } catch (err) { console.warn('[MieSign] 動きの値を渡せません: ' + (err?.message ?? err)); }
+    }
   }
 }
 
@@ -97,6 +100,11 @@ export class SafetyInputReader {
     motionState.listening = true;
     window.addEventListener('devicemotion', onMotion, { passive: true });
   }
+
+  /** 動きのセンサーの値が届くたびに fn(motionSample) を呼ぶ（removeMotionListener で止める）。 */
+  static addMotionListener(fn) { motionState.listeners.add(fn); }
+
+  static removeMotionListener(fn) { motionState.listeners.delete(fn); }
 
   /** 最後に届いた動き（位置合わせの「端末が動いていない」に使う）。届いていなければ null。 */
   static latestMotion() { return motionState.sample; }

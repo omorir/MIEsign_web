@@ -61,7 +61,7 @@ export const SettingsScreen = {
     who.appendChild(addError);
     root.appendChild(who);
 
-    // 映像の種類と練習モード
+    // 映像の種類と練習モード（Web 版は手に持って測る練習も）
     const measure = Ui.card();
     measure.appendChild(Ui.heading('計測'));
     const modes = Ui.wrap();
@@ -86,6 +86,13 @@ export const SettingsScreen = {
     practice.style.marginTop = u(12);
     measure.appendChild(practice);
     measure.appendChild(Ui.small('置き方の練習や、前回から時間がたっていないときに使います。練習の計測はシリーズに数えません。'));
+    // Web 版：手に持って測る練習（仕様では端末をアームかスタンドに固定する。手持ちはいつも練習にする）
+    if (flow.handheldAvailable) {
+      const hand = Ui.toggle('手に持って測る（練習として記録します）', settings.handheldMode, v => flow.setHandheld(v));
+      hand.style.marginTop = u(12);
+      measure.appendChild(hand);
+      measure.appendChild(Ui.small('アームやスタンドがないときに使います。手の揺れで正しく測れないことがあるため、結果に「手持ち」と揺れの大きさを出し、シリーズに数えません。両手で持ち、ひじを机やひざにのせると揺れが小さくなります。大きく動かすと計測は止まります。'));
+    }
     root.appendChild(measure);
 
     // 見やすさ

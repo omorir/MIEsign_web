@@ -143,6 +143,16 @@ export class MeasurementRecord {
     this.screenBrightness = NaN;
     this.simulated = false;
 
+    // 持ち方と計測中の端末の揺れ（Web 版の「手に持って測る練習」。手持ちで測ったときだけ残す）
+    this.handheld = false;
+    this.motionSamples = 0;
+    this.rotationMedianDegPerSec = NaN;
+    this.rotationLargeDegPerSec = NaN; // 大きいほうから 5% の値
+    this.linearAccelMedianG = NaN;
+    this.linearAccelLargeG = NaN;
+    /** 揺れが大きめだった（回転の速さの中央値が handheld.result.largeShakeMedianRotationDegPerSec を超えた）。 */
+    this.largeShake = false;
+
     this.videoFile = '';
     this.videoStartT = NaN;
     this.validationTest = '';
@@ -210,6 +220,14 @@ export class MeasurementRecord {
       .prop('screenWidthPx', this.screenWidthPx).prop('screenHeightPx', this.screenHeightPx).prop('screenBrightness', this.screenBrightness)
       .prop('simulated', this.simulated).prop('videoFile', this.videoFile).prop('videoStartT', this.videoStartT)
       .endObject();
+    if (this.handheld) {
+      w.name('holding').beginObject()
+        .prop('handheld', true).prop('motionSamples', this.motionSamples)
+        .prop('rotationMedianDegPerSec', this.rotationMedianDegPerSec).prop('rotationLargeDegPerSec', this.rotationLargeDegPerSec)
+        .prop('linearAccelMedianG', this.linearAccelMedianG).prop('linearAccelLargeG', this.linearAccelLargeG)
+        .prop('largeShake', this.largeShake)
+        .endObject();
+    }
     if (this.kind === MeasurementKind.Validation) {
       w.name('validation').beginObject().prop('test', this.validationTest ?? '').prop('condition', this.validationCondition ?? '').endObject();
     }
@@ -289,6 +307,16 @@ export class MeasurementRecord {
     r.simulated = asBool(need(c, 'simulated'), 'simulated');
     r.videoFile = asString(need(c, 'videoFile'), 'videoFile');
     r.videoStartT = numOrNaN(c.videoStartT);
+    const hold = v.holding;
+    if (jsonKind(hold) === JsonKind.Object && hold.handheld === true) {
+      r.handheld = true;
+      r.motionSamples = typeof hold.motionSamples === 'number' && Number.isFinite(hold.motionSamples) ? Math.trunc(hold.motionSamples) : 0;
+      r.rotationMedianDegPerSec = numOrNaN(hold.rotationMedianDegPerSec);
+      r.rotationLargeDegPerSec = numOrNaN(hold.rotationLargeDegPerSec);
+      r.linearAccelMedianG = numOrNaN(hold.linearAccelMedianG);
+      r.linearAccelLargeG = numOrNaN(hold.linearAccelLargeG);
+      r.largeShake = hold.largeShake === true;
+    }
     const val = v.validation;
     if (jsonKind(val) === JsonKind.Object) {
       r.validationTest = strOr(val.test);
